@@ -205,8 +205,8 @@ snapshots:
 				"@twinkleplop/graphql": "0.2.2",
 				"@twinkleplop/sql": "0.1.8",
 				"@types/node": {
-					"specifier": "^26.6.6",
-					"version": "26.6.6",
+					"specifier": "^26.6.7",
+					"version": "26.6.11",
 				},
 				"@xterm/headless": {
 					"specifier": "^6.0.0",
@@ -552,7 +552,7 @@ snapshots:
 			"integrity": "sha512-hnAfbKv0/lb9s31LhWzawQ5hghBfHS+gYWtqxME6Rl0Aufq9GltiiLBcl7OVVOnkLF0KhwgbYP1mB5VKmgTGpg==",
 			"peerDependencies": {
 				"@types/node": {
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"below": true,
 				},
 				"graphql": {
@@ -704,7 +704,7 @@ snapshots:
 			"integrity": "sha512-ear0CiyTj04jCVAxi7TvgbnGDIN2HgqzXzwsfcqiVg9cvjT40NcMlZ2P1lZDgqMkZ9oyLTV8Bw6j+SyG6A+xPw==",
 			"peerDependencies": {
 				"@types/node": {
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"below": true,
 				},
 				"graphql": {
@@ -781,7 +781,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -799,7 +799,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -815,7 +815,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -837,7 +837,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -854,7 +854,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -870,7 +870,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -891,7 +891,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -907,7 +907,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -923,7 +923,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -940,7 +940,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -964,7 +964,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -980,7 +980,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -997,7 +997,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -1015,7 +1015,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=18",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -2059,8 +2059,8 @@ snapshots:
 			},
 		},
 
-		"@types/node@26.6.6": {
-			"integrity": "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog==",
+		"@types/node@26.6.11": {
+			"integrity": "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==",
 			"dependencies": {
 				"undici-types": "8.9.0",
 			},
@@ -2073,7 +2073,7 @@ snapshots:
 		"@types/ws@8.18.2": {
 			"integrity": "sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==",
 			"dependencies": {
-				"@types/node": "26.6.6",
+				"@types/node": "26.6.11",
 			},
 		},
 
@@ -2632,7 +2632,7 @@ snapshots:
 			"engines": {"node": ">= 10.0.0"},
 			"peerDependencies": {
 				"@types/node": {
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"below": true,
 				},
 				"cosmiconfig-toml-loader": {
@@ -2663,7 +2663,7 @@ snapshots:
 			"integrity": "sha512-duDE+0aeKLFVrb9Kf28U84ZEHhHcvTjWIT6dJbIAQJWBaDoht0D4BK9EIhd94I3DtKRc1JCJb2+70y1lvP/hiA==",
 			"peerDependencies": {
 				"@types/node": {
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"below": true,
 				},
 				"graphql": {
@@ -2680,7 +2680,7 @@ snapshots:
 			"integrity": "sha512-LP/Mx0nFBshYEyD0Ny6EVGfacJAGVx+qXtlJP4hLzUdBNOGimfDNtMVIdZANBXHXcM41MDgMHTnyEx2g6/Ttbw==",
 			"peerDependencies": {
 				"@types/node": {
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"below": true,
 				},
 				"graphql": {
@@ -3120,7 +3120,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": ">=13",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 			},
@@ -3816,7 +3816,7 @@ snapshots:
 			"peerDependencies": {
 				"@types/node": {
 					"specifier": "^20.19.0 || >=22.12.0",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 				"@vitejs/devtools": {
@@ -3893,7 +3893,7 @@ snapshots:
 				},
 				"@types/node": {
 					"specifier": "^22.0.0 || >=24.0.0",
-					"version": "26.6.6",
+					"version": "26.6.11",
 					"optional": true,
 				},
 				"@vitest/browser-playwright": {
