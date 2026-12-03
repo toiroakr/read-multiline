@@ -202,7 +202,7 @@ snapshots:
 					"specifier": "^8.8.1",
 					"version": "8.8.1",
 				},
-				"@twinkleplop/graphql": "0.2.2",
+				"@twinkleplop/graphql": "0.2.4",
 				"@twinkleplop/sql": "0.1.8",
 				"@types/node": {
 					"specifier": "^26.6.10",
@@ -2007,10 +2007,14 @@ snapshots:
 			"integrity": "sha512-K4sKQFqTSpEjFz4eCmJGQA6ivtZgpBKdZzu3AzKIP5jwstJWHPI5eWtJgfv6vTsxDVHr3WY02gXnwL3+Rzndhg==",
 		},
 
-		"@twinkleplop/graphql@0.2.2": {
-			"integrity": "sha512-R3nTo+voWyMbP12H3WJz31M2pNI1ewtxfRZ9Cu9j23cll7bZNMKGvHacYHVWA/4s3tZ3rmXjTBvOPvJFtw6sWQ==",
+		"@twinkleplop/core@0.4.1": {
+			"integrity": "sha512-NOErtBHmvj2HHQZut5auMTiPRNQO5/FO6IUtVunoRiaPV6bSmO+DYUPwo2AJck6NnaH9/iteD9uk8Pt1Liso8w==",
+		},
+
+		"@twinkleplop/graphql@0.2.4": {
+			"integrity": "sha512-KjamCthjFxBdPTeAhlVUcOO71QFLwLQuHa7aCI8b8rZk2lzepqQgdHWwplRmk0pRnqiKcwfYzHcaJO17UU/gmA==",
 			"dependencies": {
-				"@twinkleplop/core": "0.3.2",
+				"@twinkleplop/core": "0.4.1",
 			},
 		},
 
