@@ -222,7 +222,7 @@ snapshots:
 					"version": "6.48.0",
 				},
 				"lefthook": {
-					"specifier": "^2.2.3",
+					"specifier": "^2.2.4",
 					"version": "2.2.4",
 				},
 				"organize-imports-cli": {
