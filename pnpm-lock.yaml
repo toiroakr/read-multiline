@@ -254,7 +254,7 @@ snapshots:
 					"version": "7.0.2",
 				},
 				"vitest": {
-					"specifier": "^5.1.1",
+					"specifier": "^5.1.2",
 					"version": "5.1.2",
 				},
 			},
