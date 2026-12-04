@@ -34,6 +34,11 @@
     },
     {
       "matchDatasources": ["npm"],
+      "matchPackageNames": ["@twinkleplop/*"],
+      "groupName": "twinkleplop"
+    },
+    {
+      "matchDatasources": ["npm"],
       "matchUpdateTypes": ["major", "minor", "patch"],
       "minimumReleaseAge": "7 days"
     },
