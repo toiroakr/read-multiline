@@ -205,7 +205,7 @@ snapshots:
 				"@twinkleplop/graphql": "0.2.4",
 				"@twinkleplop/sql": "0.1.10",
 				"@types/node": {
-					"specifier": "^26.6.10",
+					"specifier": "^26.6.11",
 					"version": "26.6.11",
 				},
 				"@xterm/headless": {
