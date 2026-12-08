@@ -207,17 +207,28 @@ it("dispatches control keys after truncated UTF-8 input", async () => {
 
 it("preserves fragmented escape keys after truncated UTF-8 input", async () => {
   await fc.assert(
-    fc.asyncProperty(fc.integer({ min: 1, max: 2 }), async (split) => {
-      const tty = terminal();
-      const pending = readMultiline("", { ...tty, initialValue: "ab" });
-      tty.input.emit("data", Buffer.from([0xf0, 0x9f]));
-      const key = "\x1b[D";
-      tty.send(key.slice(0, split));
-      tty.send(key.slice(split));
-      tty.send("X");
-      tty.send("\r");
-      expect(await pending).toEqual(["abX\ufffd", null]);
-    }),
-    { examples: [[1], [2]], numRuns: 10 },
+    fc.asyncProperty(
+      fc.constantFrom("é", "中", "😀"),
+      fc.nat(),
+      fc.constantFrom("D", "H"),
+      async (value, offset, direction) => {
+        const tty = terminal();
+        const pending = readMultiline("", { ...tty, initialValue: "ab" });
+        const bytes = Buffer.from(value);
+        tty.input.emit("data", bytes.subarray(0, 1 + (offset % (bytes.length - 1))));
+        tty.send("\x1b");
+        tty.send(`[${direction}`);
+        tty.send("X");
+        tty.send("\r");
+        expect(await pending).toEqual([direction === "D" ? "abX\ufffd" : "Xab\ufffd", null]);
+      },
+    ),
+    {
+      examples: [
+        ["😀", 1, "D"],
+        ["😀", 1, "H"],
+      ],
+      numRuns: 100,
+    },
   );
 });
