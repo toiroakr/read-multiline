@@ -2870,3 +2870,20 @@ it("preserves a UTF-8 character split between input chunks", async () => {
   input.send(KEY.ENTER);
   expect(await pending).toEqual(["😀", null]);
 });
+
+it("does not swallow Ctrl+C after a truncated UTF-8 character", async () => {
+  const input = createTTYInput();
+  const output = createNullOutput();
+  const pending = readMultiline("", { input, output: output.stream });
+  let completed = false;
+  void pending.then(() => {
+    completed = true;
+  });
+  input.emit("data", Buffer.from([0xf0, 0x9f]));
+  input.send(KEY.CTRL_C);
+  await Promise.resolve();
+  const cancelled = completed;
+  if (!completed) input.send(KEY.CTRL_C);
+  await pending;
+  expect(cancelled).toBe(true);
+});
