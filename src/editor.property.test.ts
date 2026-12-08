@@ -204,3 +204,20 @@ it("dispatches control keys after truncated UTF-8 input", async () => {
     },
   );
 });
+
+it("preserves fragmented escape keys after truncated UTF-8 input", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.integer({ min: 1, max: 2 }), async (split) => {
+      const tty = terminal();
+      const pending = readMultiline("", { ...tty, initialValue: "ab" });
+      tty.input.emit("data", Buffer.from([0xf0, 0x9f]));
+      const key = "\x1b[D";
+      tty.send(key.slice(0, split));
+      tty.send(key.slice(split));
+      tty.send("X");
+      tty.send("\r");
+      expect(await pending).toEqual(["abX\ufffd", null]);
+    }),
+    { examples: [[1], [2]], numRuns: 10 },
+  );
+});

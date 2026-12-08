@@ -470,7 +470,11 @@ function readFromTTY(
       const text = typeof data === "string" ? data : decoder.write(data);
       if (!text) return;
       const raw = data.toString();
-      if (text !== raw && Object.hasOwn(state.keyMap, raw) && text.endsWith(raw)) {
+      if (
+        text !== raw &&
+        (Object.hasOwn(state.keyMap, raw) || raw.startsWith("\x1b")) &&
+        text.endsWith(raw)
+      ) {
         onData(state, text.slice(0, -raw.length));
         if (active) onData(state, raw);
       } else onData(state, text);
