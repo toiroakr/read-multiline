@@ -2884,6 +2884,7 @@ it("does not swallow Ctrl+C after a truncated UTF-8 character", async () => {
   await Promise.resolve();
   const cancelled = completed;
   if (!completed) input.send(KEY.CTRL_C);
-  await pending;
+  const result = await pending;
   expect(cancelled).toBe(true);
+  expect(result).toEqual(["\ufffd", { kind: "cancel", message: "Input cancelled" }]);
 });
