@@ -465,6 +465,15 @@ When a `validate` function is provided:
 
 When `maxLines` or `maxLength` is set, input beyond the limit is silently blocked and a red error message appears below the input.
 
+## Testing
+
+Run `pnpm test` for the full suite. The fast-check properties cover Unicode
+character boundaries, visual columns, ANSI styling, and bounded history with
+300 generated cases per property. Run them alone with
+`pnpm exec vitest run src/chars.property.test.ts src/history.property.test.ts`.
+On failure, fast-check reports a minimized counterexample, `seed`, and `path`;
+add the reported `seed` and `path` to that property's `fc.assert` options to replay it.
+
 ## License
 
 MIT
