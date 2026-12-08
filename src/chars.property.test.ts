@@ -12,6 +12,9 @@ import {
 const character = fc.oneof(
   fc.integer({ min: 0x20, max: 0x7e }).map(String.fromCodePoint),
   fc.integer({ min: 0x4e00, max: 0x9fff }).map(String.fromCodePoint),
+  fc.integer({ min: 0x3041, max: 0x33bf }).map(String.fromCodePoint),
+  fc.integer({ min: 0xac00, max: 0xd7af }).map(String.fromCodePoint),
+  fc.integer({ min: 0xff01, max: 0xff60 }).map(String.fromCodePoint),
   fc.integer({ min: 0x10000, max: 0x10ffff }).map(String.fromCodePoint),
 );
 const characters = fc.array(character, { maxLength: 60 });
