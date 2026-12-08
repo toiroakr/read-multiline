@@ -226,8 +226,8 @@ snapshots:
 					"version": "2.2.4",
 				},
 				"organize-imports-cli": {
-					"specifier": "^1.0.2",
-					"version": "1.0.2",
+					"specifier": "^1.0.3",
+					"version": "1.0.3",
 				},
 				"oxfmt": {
 					"specifier": "^0.81.0",
@@ -3264,8 +3264,8 @@ snapshots:
 			},
 		},
 
-		"organize-imports-cli@1.0.2": {
-			"integrity": "sha512-TQoXD9OF8xGhuu0SEMwaXYjX1z6Fi/33xT2Z8gyEO1qKXqWS0YGnAdV4sm5FGmkJ61Jf7SKTinAgyaDUb/S6jg==",
+		"organize-imports-cli@1.0.3": {
+			"integrity": "sha512-51otaIdo4diq9e7Cf1iG4NinhtPURv2alplA5I2zY1gOysIsA/+lMTplaFFG0PmaF6IpQV3+n8Zo+KHpTiT4tw==",
 			"engines": {"node": ">=22.12.0"},
 			"hasBin": true,
 			"dependencies": {
