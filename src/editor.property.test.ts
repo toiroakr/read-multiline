@@ -1,0 +1,151 @@
+import fc from "fast-check";
+import { EventEmitter } from "node:events";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { _resetKittyDetection, buildHelpFooter } from "./footer.js";
+import { readMultiline, type TTYInput } from "./index.js";
+import { buildPromptHeader, computeHeaderHeight, resolveStateful } from "./style.js";
+import { viewportColumn, viewportIndex } from "./viewport.js";
+
+const character = fc.constantFrom("a", " ", "z", "中", "あ", "😀", "é");
+const text = fc.array(character, { maxLength: 20 }).map((chars) => chars.join(""));
+
+afterEach(() => _resetKittyDetection());
+
+function terminal() {
+  _resetKittyDetection(false);
+  const input = new EventEmitter() as TTYInput & EventEmitter;
+  input.isTTY = true;
+  input.setRawMode = vi.fn();
+  input.resume = vi.fn();
+  input.pause = vi.fn();
+  const output = { write: () => true } as NodeJS.WritableStream;
+  return { input, output, send: (value: string) => input.emit("data", Buffer.from(value)) };
+}
+
+describe("editor interaction properties", () => {
+  it("matches a code-point buffer model across arbitrary edits and cursor moves", async () => {
+    const operation = fc.oneof(
+      character.map((char) => ({ kind: "insert" as const, char })),
+      fc
+        .constantFrom("left", "right", "backspace", "delete", "newline", "home", "end")
+        .map((kind) => ({ kind, char: "" })),
+    );
+    await fc.assert(
+      fc.asyncProperty(fc.array(operation, { maxLength: 80 }), async (operations) => {
+        const tty = terminal();
+        const pending = readMultiline("", tty);
+        const buffer: string[] = [];
+        let cursor = 0;
+        for (const { kind, char } of operations) {
+          if (kind === "insert" || kind === "newline") {
+            buffer.splice(cursor++, 0, kind === "newline" ? "\n" : char);
+            tty.send(kind === "newline" ? "\x1b[13;2u" : char);
+          } else if (kind === "left") {
+            cursor = Math.max(0, cursor - 1);
+            tty.send("\x1b[D");
+          } else if (kind === "right") {
+            cursor = Math.min(buffer.length, cursor + 1);
+            tty.send("\x1b[C");
+          } else if (kind === "backspace") {
+            if (cursor > 0) buffer.splice(--cursor, 1);
+            tty.send("\x7f");
+          } else if (kind === "delete") {
+            buffer.splice(cursor, 1);
+            tty.send("\x1b[3~");
+          } else if (kind === "home") {
+            while (cursor > 0 && buffer[cursor - 1] !== "\n") cursor--;
+            tty.send("\x1b[H");
+          } else {
+            while (cursor < buffer.length && buffer[cursor] !== "\n") cursor++;
+            tty.send("\x1b[F");
+          }
+        }
+        tty.send("\r");
+        expect(await pending).toEqual([buffer.join(""), null]);
+        expect(tty.input.listenerCount("data")).toBe(0);
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  it("restores an entire grouped insertion through undo and redo", async () => {
+    await fc.assert(
+      fc.asyncProperty(text, text, fc.boolean(), async (initialValue, inserted, redo) => {
+        fc.pre(inserted.length > 0);
+        const tty = terminal();
+        const pending = readMultiline("", { ...tty, initialValue });
+        for (const char of inserted) tty.send(char);
+        tty.send("\x1a");
+        if (redo) tty.send("\x19");
+        tty.send("\r");
+        expect(await pending).toEqual([initialValue + (redo ? inserted : ""), null]);
+      }),
+      { numRuns: 150 },
+    );
+  });
+
+  it("never accepts more Unicode characters than maxLength", async () => {
+    await fc.assert(
+      fc.asyncProperty(text, fc.integer({ min: 1, max: 15 }), async (value, maxLength) => {
+        const tty = terminal();
+        const pending = readMultiline("", { ...tty, maxLength });
+        for (const char of value) tty.send(char);
+        tty.send("\r");
+        expect(await pending).toEqual([Array.from(value).slice(0, maxLength).join(""), null]);
+      }),
+      { numRuns: 150 },
+    );
+  });
+
+  it("round-trips grapheme boundaries through viewport columns", () => {
+    const grapheme = fc.constantFrom("a", "中", "e\u0301", "👩‍💻", "🇯🇵");
+    fc.assert(
+      fc.property(fc.array(grapheme, { maxLength: 30 }), (chars) => {
+        const value = chars.join("");
+        let index = 0;
+        for (const char of chars) {
+          index += char.length;
+          expect(viewportIndex(value, viewportColumn(value, index))).toBe(index);
+        }
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it("keeps footer action order in inline layouts and obeys grid line limits", () => {
+    _resetKittyDetection(true);
+    fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.constantFrom("undo", "redo", "cancel", "eof", "history"), {
+          minLength: 1,
+        }),
+        fc.integer({ min: 1, max: 5 }),
+        (items, maxLines) => {
+          const inline = buildHelpFooter({ items, separator: " | " });
+          const labels = items.map((item) => (item === "eof" ? "EOF" : item));
+          expect(inline.split(" | ").map((part) => part.slice(part.lastIndexOf(" ") + 1))).toEqual(
+            labels,
+          );
+          expect(buildHelpFooter({ items, columns: 1, maxLines }).split("\n").length).toBe(
+            Math.min(items.length, maxLines),
+          );
+        },
+      ),
+      { numRuns: 300 },
+    );
+    _resetKittyDetection();
+  });
+
+  it("resolves state-specific prompt text and counts header lines", () => {
+    fc.assert(
+      fc.property(text, text, text, (pending, submitted, prompt) => {
+        const prefix = { pending, submitted };
+        expect(resolveStateful(prefix, "error")).toBe(pending);
+        expect(resolveStateful(prefix, "cancelled")).toBe(pending);
+        expect(buildPromptHeader(prefix, prompt, undefined, "submitted")).toBe(submitted + prompt);
+        expect(computeHeaderHeight(`${pending}\n${submitted}`)).toBe(2);
+      }),
+      { numRuns: 300 },
+    );
+  });
+});
