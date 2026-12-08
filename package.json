@@ -55,6 +55,7 @@
     "@twinkleplop/sql": "0.1.10",
     "@types/node": "^26.6.11",
     "@xterm/headless": "^6.0.0",
+    "fast-check": "^4.11.0",
     "graphql": "17.1.0",
     "graphql-language-service-parser": "^1.10.4",
     "knip": "^6.49.0",
