@@ -1,3 +1,4 @@
+import { StringDecoder } from "node:string_decoder";
 import { stringWidth } from "./chars.js";
 import { handleDelete } from "./editing.js";
 import { buildHelpFooter, detectKittyProtocol } from "./footer.js";
@@ -464,8 +465,10 @@ function readFromTTY(
       });
     }
 
-    function dataHandler(data: Buffer) {
-      onData(state, data);
+    const decoder = new StringDecoder("utf8");
+    function dataHandler(data: Buffer | string) {
+      const text = typeof data === "string" ? data : decoder.write(data);
+      if (text) onData(state, text);
     }
 
     input.on("data", dataHandler);

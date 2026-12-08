@@ -474,7 +474,7 @@ character boundaries, visual columns, ANSI styling, and bounded history with
 On failure, fast-check reports a minimized counterexample, `seed`, and `path`;
 add the reported `seed` and `path` to that property's `fc.assert` options to replay it.
 
-Additional generated properties cover generated key-operation sequences against a buffer model, undo/redo, input limits, grapheme-aware viewport positions, footer layouts, and stateful prompt rendering. They run as part of the normal test suite.
+Additional generated properties cover generated key-operation sequences against a buffer model, fragmented UTF-8 input, undo/redo, input limits, grapheme-aware viewport positions, footer layouts, and stateful prompt rendering. They run as part of the normal test suite.
 
 ## License
 

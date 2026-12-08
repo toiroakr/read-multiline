@@ -236,7 +236,7 @@ function flushEscBuffer(state: EditorState): void {
 }
 
 /** Handle raw data from the input stream, buffering ESC sequences as needed */
-export function onData(state: EditorState, data: Buffer): void {
+export function onData(state: EditorState, data: Buffer | string): void {
   const seq = data.toString();
 
   if (state.escBuffer) {

@@ -2859,3 +2859,14 @@ describe("inlinePrompt option", () => {
     expect(visible).toMatch(/✔ Enter your name: [^\n]*Tom/);
   });
 });
+
+it("preserves a UTF-8 character split between input chunks", async () => {
+  const input = createTTYInput();
+  const output = createNullOutput();
+  const pending = readMultiline("", { input, output: output.stream });
+  const bytes = Buffer.from("😀");
+  input.emit("data", bytes.subarray(0, 2));
+  input.emit("data", bytes.subarray(2));
+  input.send(KEY.ENTER);
+  expect(await pending).toEqual(["😀", null]);
+});
