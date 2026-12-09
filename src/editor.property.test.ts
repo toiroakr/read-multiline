@@ -491,3 +491,41 @@ it("preserves cancellation after a delayed incomplete terminal sequence", async 
     vi.useRealTimers();
   }
 });
+
+it("preserves fragmented UTF-8 in pipe input", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      text,
+      fc.array(fc.integer({ min: 1, max: 8 }), { minLength: 1, maxLength: 10 }),
+      async (value, sizes) => {
+        const input = new EventEmitter() as EventEmitter & NodeJS.ReadableStream;
+        const pending = readMultiline("", { input });
+        const bytes = Buffer.from(value + "\n");
+        let offset = 0;
+        let index = 0;
+        while (offset < bytes.length) {
+          const end = Math.min(bytes.length, offset + sizes[index++ % sizes.length]!);
+          input.emit("data", bytes.subarray(offset, end));
+          offset = end;
+        }
+        input.emit("end");
+        expect(await pending).toEqual([value, null]);
+      },
+    ),
+    { numRuns: 100, examples: [["😀", [1]]] },
+  );
+});
+
+it("flushes truncated pipe input at EOF or before a string chunk", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.boolean(), async (stringChunk) => {
+      const input = new EventEmitter() as EventEmitter & NodeJS.ReadableStream;
+      const pending = readMultiline("", { input });
+      input.emit("data", Buffer.from([0xf0, 0x9f]));
+      if (stringChunk) input.emit("data", "X");
+      input.emit("end");
+      expect(await pending).toEqual([stringChunk ? "\ufffdX" : "\ufffd", null]);
+    }),
+    { numRuns: 10 },
+  );
+});

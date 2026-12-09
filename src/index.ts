@@ -121,10 +121,12 @@ export function readMultiline(
 function readFromPipe(input: NodeJS.ReadableStream): Promise<ReadMultilineResult> {
   return new Promise((resolve) => {
     let data = "";
+    const decoder = new StringDecoder("utf8");
     input.on("data", (chunk: Buffer | string) => {
-      data += typeof chunk === "string" ? chunk : chunk.toString();
+      data += typeof chunk === "string" ? decoder.end() + chunk : decoder.write(chunk);
     });
     input.on("end", () => {
+      data += decoder.end();
       resolve([data.endsWith("\n") ? data.slice(0, -1) : data, null]);
     });
   });
