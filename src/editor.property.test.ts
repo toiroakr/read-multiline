@@ -567,7 +567,7 @@ it("keeps payload control bytes inside framed terminal replies", async () => {
       async (prefix, size) => {
         const tty = terminal();
         const pending = readMultiline("", tty);
-        const sequence = "\x1b" + prefix + "qfirst\rsecond\n\t\0\x7fend\x1b\\X\r";
+        const sequence = "\x1b" + prefix + "qfirst\rsecond\x1b[13u\n\t\0\x7fend\x1b\\X\r";
         for (let i = 0; i < sequence.length; i += size) tty.send(sequence.slice(i, i + size));
         tty.send("\x03");
         expect(await pending).toEqual(["X", null]);
