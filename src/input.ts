@@ -235,26 +235,62 @@ function flushEscBuffer(state: EditorState): void {
   }
 }
 
-/** Handle raw data from the input stream, buffering ESC sequences as needed */
-export function onData(state: EditorState, data: Buffer | string): void {
-  const seq = data.toString();
+function escapeLength(seq: string): number {
+  if (seq.length === 1) return 0;
+  if (seq[1] === "[") {
+    let end = 2;
+    while (end < seq.length && seq.charCodeAt(end) >= 0x20 && seq.charCodeAt(end) <= 0x3f) end++;
+    if (end === seq.length) return 0;
+    return end + (seq.charCodeAt(end) >= 0x40 && seq.charCodeAt(end) <= 0x7e ? 1 : 0);
+  }
+  if (seq[1] === "O") return seq.length >= 3 ? 3 : 0;
+  if (seq[1] !== "\r" && (seq.charCodeAt(1) < 32 || seq.charCodeAt(1) === 127)) return 1;
+  return 2;
+}
 
-  if (state.escBuffer) {
-    if (state.escTimer) {
-      clearTimeout(state.escTimer);
-      state.escTimer = null;
+export function onData(
+  state: EditorState,
+  data: Buffer | string,
+  isActive: () => boolean = () => true,
+): void {
+  let seq = state.escBuffer + data.toString();
+  state.escBuffer = "";
+  if (state.escTimer) {
+    clearTimeout(state.escTimer);
+    state.escTimer = null;
+  }
+
+  while (seq && isActive()) {
+    if (state.isPasting) {
+      const end = seq.indexOf(PASTE_END);
+      if (end >= 0) {
+        processPaste(state, seq.slice(0, end));
+        processInput(state, PASTE_END);
+        seq = seq.slice(end + PASTE_END.length);
+        continue;
+      }
+      let retained = seq.endsWith("\r") ? 1 : 0;
+      for (let size = 1; size < PASTE_END.length && size <= seq.length; size++) {
+        if (PASTE_END.startsWith(seq.slice(-size))) retained = size;
+      }
+      processPaste(state, retained ? seq.slice(0, -retained) : seq);
+      state.escBuffer = retained ? seq.slice(-retained) : "";
+      return;
     }
-    const combined = state.escBuffer + seq;
-    state.escBuffer = "";
-    processInput(state, combined);
-    return;
-  }
 
-  if (seq === "\x1b") {
-    state.escBuffer = seq;
-    state.escTimer = setTimeout(() => flushEscBuffer(state), ESC_TIMEOUT);
-    return;
+    let length = 1;
+    if (seq[0] === "\x1b") {
+      length = escapeLength(seq);
+      if (length === 0) {
+        state.escBuffer = seq;
+        state.escTimer = setTimeout(() => flushEscBuffer(state), ESC_TIMEOUT);
+        return;
+      }
+    } else if (seq.charCodeAt(0) >= 32 && seq.charCodeAt(0) !== 127) {
+      while (length < seq.length && seq.charCodeAt(length) >= 32 && seq.charCodeAt(length) !== 127)
+        length++;
+    }
+    processInput(state, seq.slice(0, length));
+    seq = seq.slice(length);
   }
-
-  processInput(state, seq);
 }

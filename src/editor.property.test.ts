@@ -245,3 +245,68 @@ it("preserves fragmented escape keys after truncated UTF-8 input", async () => {
     },
   );
 });
+
+it("dispatches batched text and keys across arbitrary input chunks", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      text,
+      fc.array(fc.integer({ min: 1, max: 12 }), { minLength: 1, maxLength: 20 }),
+      async (prefix, sizes) => {
+        const tty = terminal();
+        const pending = readMultiline("", tty);
+        let completed = false;
+        void pending.then(() => {
+          completed = true;
+        });
+        const bytes = Buffer.concat([
+          Buffer.from(prefix),
+          Buffer.from([0xf0, 0x9f]),
+          Buffer.from("\x1b[DX\rignored"),
+        ]);
+        let offset = 0;
+        let index = 0;
+        while (offset < bytes.length) {
+          const end = Math.min(bytes.length, offset + sizes[index++ % sizes.length]!);
+          tty.input.emit("data", bytes.subarray(offset, end));
+          offset = end;
+        }
+        await Promise.resolve();
+        const submitted = completed;
+        if (!completed) tty.send("\x03");
+        expect(await pending).toEqual([prefix + "X\ufffd", null]);
+        expect(submitted).toBe(true);
+      },
+    ),
+    {
+      numRuns: 100,
+      examples: [
+        ["a", [100]],
+        ["a", [5, 1, 1]],
+        ["", [1]],
+      ],
+    },
+  );
+});
+
+it("preserves pasted text and fragmented paste markers across arbitrary chunks", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.array(fc.integer({ min: 1, max: 10 }), { minLength: 1, maxLength: 20 }),
+      async (sizes) => {
+        const tty = terminal();
+        const pending = readMultiline("", tty);
+        const bytes = Buffer.from("\x1b[200~hello\r\n中\x03\x1b[D\x1b[201~\rignored");
+        let offset = 0;
+        let index = 0;
+        while (offset < bytes.length) {
+          const end = Math.min(bytes.length, offset + sizes[index++ % sizes.length]!);
+          tty.input.emit("data", bytes.subarray(offset, end));
+          offset = end;
+        }
+        tty.send("\r");
+        expect(await pending).toEqual(["hello\n中[D", null]);
+      },
+    ),
+    { numRuns: 100, examples: [[[1]], [[100]]] },
+  );
+});

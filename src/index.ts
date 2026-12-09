@@ -469,13 +469,7 @@ function readFromTTY(
     function dataHandler(data: Buffer | string) {
       const text = typeof data === "string" ? data : decoder.write(data);
       if (!text) return;
-      let boundary = 0;
-      while (text[boundary] === "\ufffd") boundary++;
-      const key = text.slice(boundary);
-      if (boundary > 0 && (Object.hasOwn(state.keyMap, key) || key.startsWith("\x1b"))) {
-        onData(state, text.slice(0, boundary));
-        if (active) onData(state, key);
-      } else onData(state, text);
+      onData(state, text, () => active);
     }
 
     input.on("data", dataHandler);
