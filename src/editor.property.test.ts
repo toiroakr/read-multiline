@@ -383,3 +383,21 @@ it("dispatches control keys after incomplete SS3 sequences", async () => {
     },
   );
 });
+
+it("keeps an ESC prefix alive while a UTF-8 character is arriving", async () => {
+  vi.useFakeTimers();
+  try {
+    const tty = terminal();
+    const pending = readMultiline("", tty);
+    tty.send("\x1b");
+    await vi.advanceTimersByTimeAsync(30);
+    tty.input.emit("data", Buffer.from([0xc3]));
+    await vi.advanceTimersByTimeAsync(30);
+    tty.input.emit("data", Buffer.from([0xa9]));
+    tty.send("X\r");
+    tty.send("\r");
+    expect(await pending).toEqual(["X", null]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
