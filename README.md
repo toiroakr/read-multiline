@@ -368,6 +368,20 @@ application; if that conflicts with your workflow, pass
 | Ctrl+C | Cancel (returns `[input, { kind: "cancel", message }]`)                         | All      |
 | Ctrl+D | Delete at cursor, or EOF if empty (returns `[input, { kind: "eof", message }]`) | All      |
 
+### Terminal input framing
+
+UTF-8 characters and key sequences may span input chunks. Framed terminal replies
+beginning with `ESC ]`, `ESC P`, `ESC X`, `ESC ^`, or `ESC _` are ignored through
+their terminator. Unsupported Alt keys producing the same bytes cannot be
+distinguished from those replies. Ctrl+C and Ctrl+D interrupt an incomplete
+frame and retain their usual keyboard behavior.
+
+Framed reply payloads are discarded as they arrive. Malformed incomplete
+sequences are discarded after one second of inactivity, and other pending
+sequences have a 4,096 UTF-16 code-unit buffer limit. A recognized partial
+bracketed-paste start marker remains buffered so a delayed paste is not treated as
+ordinary key input. A standalone Escape retains its shorter 50 ms timeout.
+
 ### Disabling Keys
 
 Use `disabledKeys` to ignore specific key combinations:
@@ -473,6 +487,8 @@ character boundaries, visual columns, ANSI styling, and bounded history with
 `pnpm exec vitest run src/chars.property.test.ts src/history.property.test.ts`.
 On failure, fast-check reports a minimized counterexample, `seed`, and `path`;
 add the reported `seed` and `path` to that property's `fc.assert` options to replay it.
+
+Additional generated properties cover generated key-operation sequences against a buffer model, fragmented UTF-8 input, undo/redo, input limits, grapheme-aware viewport positions, footer layouts, and stateful prompt rendering. They run as part of the normal test suite.
 
 ## License
 

@@ -1,3 +1,4 @@
+import { StringDecoder } from "node:string_decoder";
 import { stringWidth } from "./chars.js";
 import { handleDelete } from "./editing.js";
 import { buildHelpFooter, detectKittyProtocol } from "./footer.js";
@@ -120,10 +121,12 @@ export function readMultiline(
 function readFromPipe(input: NodeJS.ReadableStream): Promise<ReadMultilineResult> {
   return new Promise((resolve) => {
     let data = "";
+    const decoder = new StringDecoder("utf8");
     input.on("data", (chunk: Buffer | string) => {
-      data += typeof chunk === "string" ? chunk : chunk.toString();
+      data += typeof chunk === "string" ? decoder.end() + chunk : decoder.write(chunk);
     });
     input.on("end", () => {
+      data += decoder.end();
       resolve([data.endsWith("\n") ? data.slice(0, -1) : data, null]);
     });
   });
@@ -464,8 +467,10 @@ function readFromTTY(
       });
     }
 
-    function dataHandler(data: Buffer) {
-      onData(state, data);
+    const decoder = new StringDecoder("utf8");
+    function dataHandler(data: Buffer | string) {
+      const text = typeof data === "string" ? decoder.end() + data : decoder.write(data);
+      onData(state, text, () => active);
     }
 
     input.on("data", dataHandler);
