@@ -239,7 +239,7 @@ function flushEscBuffer(state: EditorState): void {
 
 function escapeLength(seq: string): number {
   if (seq.length === 1) return 0;
-  if ("]PX^_".includes(seq.charAt(1))) {
+  if (seq.length > 1 && "]PX^_".includes(seq.charAt(1))) {
     for (let end = 2; end < seq.length; end++) {
       if (seq[1] === "]" && seq[end] === "\x07") return end + 1;
       if (seq[end] === "\x1b") {
@@ -296,7 +296,7 @@ export function onData(
     if (seq[0] === "\x1b") {
       length = escapeLength(seq);
       if (length === 0) {
-        if ("]PX^_".includes(seq.charAt(1))) {
+        if (seq.length > 1 && "]PX^_".includes(seq.charAt(1))) {
           state.escBuffer = seq.slice(0, 2) + (seq.endsWith("\x1b") ? "\x1b" : "");
         } else {
           if (seq.length >= MAX_SEQUENCE_LENGTH) return;
