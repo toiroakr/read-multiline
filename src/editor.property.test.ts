@@ -401,3 +401,93 @@ it("keeps an ESC prefix alive while a UTF-8 character is arriving", async () => 
     vi.useRealTimers();
   }
 });
+
+it("ignores framed terminal replies across input chunks", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom("]\x07", "]\x1b\\", "P\x1b\\", "X\x1b\\", "^\x1b\\", "_\x1b\\"),
+      fc.integer({ min: 1, max: 40 }),
+      async (ending, size) => {
+        const tty = terminal();
+        const pending = readMultiline("", tty);
+        const sequence = "\x1b" + ending[0] + "10;rgb:ffff/ffff/ffff" + ending.slice(1) + "X\r";
+        for (let i = 0; i < sequence.length; i += size) tty.send(sequence.slice(i, i + size));
+        tty.send("\r");
+        expect(await pending).toEqual(["X", null]);
+      },
+    ),
+    {
+      numRuns: 40,
+      examples: [
+        ["]\x07", 40],
+        ["]\x1b\\", 1],
+      ],
+    },
+  );
+});
+
+it("retains a partial paste-start marker beyond the ESC timeout", async () => {
+  vi.useFakeTimers();
+  try {
+    const tty = terminal();
+    const pending = readMultiline("", tty);
+    tty.send("\x1b[20");
+    await vi.advanceTimersByTimeAsync(80);
+    tty.send("0~a\rb\x1b[201~\r");
+    tty.send("\r");
+    expect(await pending).toEqual(["a\nb", null]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("inserts text that matches inherited property names", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom("constructor", "toString", "valueOf", "__proto__"),
+      async (value) => {
+        const tty = terminal();
+        const pending = readMultiline("", tty);
+        try {
+          tty.send(value + "\r");
+          tty.send("\r");
+          expect(await pending).toEqual([value, null]);
+        } finally {
+          tty.send("\x03");
+        }
+      },
+    ),
+    { numRuns: 20, examples: [["constructor"]] },
+  );
+});
+
+it("flushes truncated UTF-8 before switching to string chunks", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.constantFrom("é", "中", "😀"), fc.nat(), async (value, offset) => {
+      const tty = terminal();
+      const pending = readMultiline("", tty);
+      const bytes = Buffer.from(value);
+      tty.input.emit("data", bytes.subarray(0, 1 + (offset % (bytes.length - 1))));
+      tty.input.emit("data", "X");
+      tty.input.emit("data", "\r");
+      expect(await pending).toEqual(["\ufffdX", null]);
+    }),
+    { numRuns: 30 },
+  );
+});
+
+it("preserves cancellation after a delayed incomplete terminal sequence", async () => {
+  vi.useFakeTimers();
+  try {
+    for (const prefix of ["\x1b[20", "\x1b]10;rgb:", "\x1bPdata", "\x1bO"]) {
+      const tty = terminal();
+      const pending = readMultiline("", tty);
+      tty.send(prefix);
+      await vi.advanceTimersByTimeAsync(80);
+      tty.send("\x03");
+      expect(await pending).toEqual(["", { kind: "cancel", message: "Input cancelled" }]);
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+});

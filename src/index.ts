@@ -467,7 +467,7 @@ function readFromTTY(
 
     const decoder = new StringDecoder("utf8");
     function dataHandler(data: Buffer | string) {
-      const text = typeof data === "string" ? data : decoder.write(data);
+      const text = typeof data === "string" ? decoder.end() + data : decoder.write(data);
       onData(state, text, () => active);
     }
 

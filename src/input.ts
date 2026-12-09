@@ -195,7 +195,7 @@ export function processInput(state: EditorState, seq: string): void {
   }
 
   // Normal key processing
-  const handler = state.keyMap[seq];
+  const handler = Object.hasOwn(state.keyMap, seq) ? state.keyMap[seq] : undefined;
   if (handler) {
     const prevAttempt = state.historyArrowAttempt;
     handler();
@@ -223,7 +223,7 @@ function flushEscBuffer(state: EditorState): void {
   state.escTimer = null;
   const buf = state.escBuffer;
   state.escBuffer = "";
-  const handler = state.keyMap[buf];
+  const handler = Object.hasOwn(state.keyMap, buf) ? state.keyMap[buf] : undefined;
   if (handler) {
     const prevAttempt = state.historyArrowAttempt;
     handler();
@@ -237,6 +237,18 @@ function flushEscBuffer(state: EditorState): void {
 
 function escapeLength(seq: string): number {
   if (seq.length === 1) return 0;
+  if ("]PX^_".includes(seq.charAt(1))) {
+    for (let end = 2; end < seq.length; end++) {
+      if (seq[1] === "]" && seq[end] === "\x07") return end + 1;
+      if (seq[end] === "\x1b") {
+        if (end + 1 === seq.length) return 0;
+        return seq[end + 1] === "\\" ? end + 2 : end;
+      }
+      if (seq.charCodeAt(end) < 32 || seq.charCodeAt(end) === 127) return end;
+    }
+    return 0;
+  }
+
   if (seq[1] === "[" || seq[1] === "O") {
     let end = seq.startsWith("\x1b[[") ? 3 : 2;
     while (end < seq.length && seq.charCodeAt(end) >= 0x20 && seq.charCodeAt(end) <= 0x3f) end++;
@@ -283,7 +295,7 @@ export function onData(
       length = escapeLength(seq);
       if (length === 0) {
         state.escBuffer = seq;
-        state.escTimer = setTimeout(() => flushEscBuffer(state), ESC_TIMEOUT);
+        if (seq === "\x1b") state.escTimer = setTimeout(() => flushEscBuffer(state), ESC_TIMEOUT);
         return;
       }
     } else if (seq.charCodeAt(0) >= 32 && seq.charCodeAt(0) !== 127) {
