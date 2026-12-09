@@ -318,7 +318,6 @@ it("does not insert surrogate fragments from unknown Alt keys", async () => {
       const pending = readMultiline("", tty);
       tty.send("\x1b" + value);
       tty.send("X\r");
-      tty.send("\r");
       expect(await pending).toEqual(["X", null]);
     }),
     { numRuns: 20, examples: [["😀"]] },
@@ -395,7 +394,6 @@ it("keeps an ESC prefix alive while a UTF-8 character is arriving", async () => 
     await vi.advanceTimersByTimeAsync(30);
     tty.input.emit("data", Buffer.from([0xa9]));
     tty.send("X\r");
-    tty.send("\r");
     expect(await pending).toEqual(["X", null]);
   } finally {
     vi.useRealTimers();
@@ -434,7 +432,6 @@ it("retains a partial paste-start marker beyond the ESC timeout", async () => {
     tty.send("\x1b[20");
     await vi.advanceTimersByTimeAsync(80);
     tty.send("0~a\rb\x1b[201~\r");
-    tty.send("\r");
     expect(await pending).toEqual(["a\nb", null]);
   } finally {
     vi.useRealTimers();
@@ -528,4 +525,27 @@ it("flushes truncated pipe input at EOF or before a string chunk", async () => {
     }),
     { numRuns: 10 },
   );
+});
+
+it("recovers from an unterminated terminal reply after inactivity", async () => {
+  vi.useFakeTimers();
+  try {
+    const tty = terminal();
+    const pending = readMultiline("", tty);
+    tty.send("\x1b]10;unfinished");
+    await vi.advanceTimersByTimeAsync(1001);
+    tty.send("X\r");
+    expect(await pending).toEqual(["X", null]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("bounds incomplete terminal sequence buffering", async () => {
+  const tty = terminal();
+  const pending = readMultiline("", tty);
+  tty.send("\x1b[" + "1".repeat(5000));
+  tty.send("X\r");
+  tty.send("\r");
+  expect(await pending).toEqual(["X", null]);
 });

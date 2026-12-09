@@ -30,6 +30,8 @@ import type { EditorState, ModifiedEnterKey } from "./types.js";
 const PASTE_START = "\x1b[200~";
 const PASTE_END = "\x1b[201~";
 const ESC_TIMEOUT = 50; // ms
+const SEQUENCE_TIMEOUT = 1000;
+const MAX_SEQUENCE_LENGTH = 4096;
 
 /** Build the key-to-action mapping based on options and callbacks */
 export function buildKeyMap(
@@ -294,8 +296,14 @@ export function onData(
     if (seq[0] === "\x1b") {
       length = escapeLength(seq);
       if (length === 0) {
+        if (seq.length >= MAX_SEQUENCE_LENGTH) return;
         state.escBuffer = seq;
-        if (seq === "\x1b") state.escTimer = setTimeout(() => flushEscBuffer(state), ESC_TIMEOUT);
+        if (seq === "\x1b" || !PASTE_START.startsWith(seq)) {
+          state.escTimer = setTimeout(
+            () => flushEscBuffer(state),
+            seq === "\x1b" ? ESC_TIMEOUT : SEQUENCE_TIMEOUT,
+          );
+        }
         return;
       }
     } else if (seq.charCodeAt(0) >= 32 && seq.charCodeAt(0) !== 127) {

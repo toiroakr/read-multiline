@@ -368,6 +368,18 @@ application; if that conflicts with your workflow, pass
 | Ctrl+C | Cancel (returns `[input, { kind: "cancel", message }]`)                         | All      |
 | Ctrl+D | Delete at cursor, or EOF if empty (returns `[input, { kind: "eof", message }]`) | All      |
 
+### Terminal input framing
+
+UTF-8 characters and key sequences may span input chunks. Framed terminal replies
+beginning with `ESC ]`, `ESC P`, `ESC X`, `ESC ^`, or `ESC _` are ignored through
+their terminator. Unsupported Alt keys producing the same bytes cannot be
+distinguished from those replies.
+
+Malformed incomplete sequences are discarded after one second of inactivity or
+when the pending buffer reaches 4,096 UTF-16 code units. A recognized partial
+bracketed-paste start marker remains buffered so a delayed paste is not treated as
+ordinary key input. A standalone Escape retains its shorter 50 ms timeout.
+
 ### Disabling Keys
 
 Use `disabledKeys` to ignore specific key combinations:
