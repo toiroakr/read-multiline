@@ -296,8 +296,12 @@ export function onData(
     if (seq[0] === "\x1b") {
       length = escapeLength(seq);
       if (length === 0) {
-        if (seq.length >= MAX_SEQUENCE_LENGTH) return;
-        state.escBuffer = seq;
+        if ("]PX^_".includes(seq.charAt(1))) {
+          state.escBuffer = seq.slice(0, 2) + (seq.endsWith("\x1b") ? "\x1b" : "");
+        } else {
+          if (seq.length >= MAX_SEQUENCE_LENGTH) return;
+          state.escBuffer = seq;
+        }
         if (seq === "\x1b" || !PASTE_START.startsWith(seq)) {
           state.escTimer = setTimeout(
             () => flushEscBuffer(state),

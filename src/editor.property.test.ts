@@ -549,3 +549,12 @@ it("bounds incomplete terminal sequence buffering", async () => {
   tty.send("\r");
   expect(await pending).toEqual(["X", null]);
 });
+
+it("discards large framed replies without retaining their payload", async () => {
+  const tty = terminal();
+  const pending = readMultiline("", tty);
+  tty.send("\x1b]52;c;" + "a".repeat(5000));
+  tty.send("a".repeat(5000));
+  tty.send("\x07X\r");
+  expect(await pending).toEqual(["X", null]);
+});

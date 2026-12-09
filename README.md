@@ -375,8 +375,9 @@ beginning with `ESC ]`, `ESC P`, `ESC X`, `ESC ^`, or `ESC _` are ignored throug
 their terminator. Unsupported Alt keys producing the same bytes cannot be
 distinguished from those replies.
 
-Malformed incomplete sequences are discarded after one second of inactivity or
-when the pending buffer reaches 4,096 UTF-16 code units. A recognized partial
+Framed reply payloads are discarded as they arrive. Malformed incomplete
+sequences are discarded after one second of inactivity, and other pending
+sequences have a 4,096 UTF-16 code-unit buffer limit. A recognized partial
 bracketed-paste start marker remains buffered so a delayed paste is not treated as
 ordinary key input. A standalone Escape retains its shorter 50 ms timeout.
 
