@@ -243,9 +243,9 @@ function escapeLength(seq: string): number {
     if (end === seq.length) return 0;
     return end + (seq.charCodeAt(end) >= 0x40 && seq.charCodeAt(end) <= 0x7e ? 1 : 0);
   }
-  if (seq[1] === "O") return seq.length >= 3 ? 3 : 0;
+  if (seq[1] === "O") return seq.length >= 3 ? ((seq.codePointAt(2) ?? 0) > 0xffff ? 4 : 3) : 0;
   if (seq[1] !== "\r" && (seq.charCodeAt(1) < 32 || seq.charCodeAt(1) === 127)) return 1;
-  return 2;
+  return (seq.codePointAt(1) ?? 0) > 0xffff ? 3 : 2;
 }
 
 export function onData(

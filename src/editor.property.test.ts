@@ -310,3 +310,17 @@ it("preserves pasted text and fragmented paste markers across arbitrary chunks",
     { numRuns: 100, examples: [[[1]], [[100]]] },
   );
 });
+
+it("does not insert surrogate fragments from unknown Alt keys", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.constantFrom("😀", "𠮷", "中"), async (value) => {
+      const tty = terminal();
+      const pending = readMultiline("", tty);
+      tty.send("\x1b" + value);
+      tty.send("X\r");
+      tty.send("\r");
+      expect(await pending).toEqual(["X", null]);
+    }),
+    { numRuns: 20, examples: [["😀"]] },
+  );
+});
