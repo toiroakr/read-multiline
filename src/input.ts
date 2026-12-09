@@ -237,13 +237,13 @@ function flushEscBuffer(state: EditorState): void {
 
 function escapeLength(seq: string): number {
   if (seq.length === 1) return 0;
-  if (seq[1] === "[") {
-    let end = 2;
+  if (seq[1] === "[" || seq[1] === "O") {
+    let end = seq.startsWith("\x1b[[") ? 3 : 2;
     while (end < seq.length && seq.charCodeAt(end) >= 0x20 && seq.charCodeAt(end) <= 0x3f) end++;
     if (end === seq.length) return 0;
     return end + (seq.charCodeAt(end) >= 0x40 && seq.charCodeAt(end) <= 0x7e ? 1 : 0);
   }
-  if (seq[1] === "O") return seq.length >= 3 ? ((seq.codePointAt(2) ?? 0) > 0xffff ? 4 : 3) : 0;
+
   if (seq[1] !== "\r" && (seq.charCodeAt(1) < 32 || seq.charCodeAt(1) === 127)) return 1;
   return (seq.codePointAt(1) ?? 0) > 0xffff ? 3 : 2;
 }

@@ -324,3 +324,62 @@ it("does not insert surrogate fragments from unknown Alt keys", async () => {
     { numRuns: 20, examples: [["😀"]] },
   );
 });
+
+it("ignores fragmented Linux-console function keys", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom("A", "B", "C", "D", "E"),
+      fc.integer({ min: 1, max: 4 }),
+      async (key, size) => {
+        const tty = terminal();
+        const pending = readMultiline("", { ...tty, initialValue: "ab" });
+        const sequence = "\x1b[[" + key;
+        for (let i = 0; i < sequence.length; i += size) tty.send(sequence.slice(i, i + size));
+        tty.send("X\r");
+        tty.send("\r");
+        expect(await pending).toEqual(["abX", null]);
+      },
+    ),
+    {
+      numRuns: 30,
+      examples: [
+        ["A", 4],
+        ["A", 1],
+      ],
+    },
+  );
+});
+
+it("dispatches control keys after incomplete SS3 sequences", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.boolean(), fc.boolean(), async (cancel, batched) => {
+      const tty = terminal();
+      const pending = readMultiline("", { ...tty, initialValue: "ab" });
+      let completed = false;
+      void pending.then(() => {
+        completed = true;
+      });
+      const key = cancel ? "\x03" : "\r";
+      if (batched) tty.send("\x1bO" + key);
+      else {
+        tty.send("\x1bO");
+        tty.send(key);
+      }
+      await Promise.resolve();
+      const dispatched = completed;
+      if (!completed) tty.send("\x03");
+      expect(await pending).toEqual([
+        "ab",
+        cancel ? { kind: "cancel", message: "Input cancelled" } : null,
+      ]);
+      expect(dispatched).toBe(true);
+    }),
+    {
+      numRuns: 20,
+      examples: [
+        [true, true],
+        [false, false],
+      ],
+    },
+  );
+});
