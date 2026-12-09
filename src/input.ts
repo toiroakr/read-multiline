@@ -246,7 +246,7 @@ function escapeLength(seq: string): number {
         if (end + 1 === seq.length) return 0;
         return seq[end + 1] === "\\" ? end + 2 : end;
       }
-      if (seq.charCodeAt(end) < 32 || seq.charCodeAt(end) === 127) return end;
+      if (seq[end] === "\x03" || seq[end] === "\x04") return end;
     }
     return 0;
   }

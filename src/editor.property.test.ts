@@ -558,3 +558,27 @@ it("discards large framed replies without retaining their payload", async () => 
   tty.send("\x07X\r");
   expect(await pending).toEqual(["X", null]);
 });
+
+it("keeps payload control bytes inside framed terminal replies", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom("]", "P", "X", "^", "_"),
+      fc.integer({ min: 1, max: 64 }),
+      async (prefix, size) => {
+        const tty = terminal();
+        const pending = readMultiline("", tty);
+        const sequence = "\x1b" + prefix + "qfirst\rsecond\n\t\0\x7fend\x1b\\X\r";
+        for (let i = 0; i < sequence.length; i += size) tty.send(sequence.slice(i, i + size));
+        tty.send("\x03");
+        expect(await pending).toEqual(["X", null]);
+      },
+    ),
+    {
+      numRuns: 30,
+      examples: [
+        ["P", 64],
+        ["X", 1],
+      ],
+    },
+  );
+});

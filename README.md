@@ -373,7 +373,8 @@ application; if that conflicts with your workflow, pass
 UTF-8 characters and key sequences may span input chunks. Framed terminal replies
 beginning with `ESC ]`, `ESC P`, `ESC X`, `ESC ^`, or `ESC _` are ignored through
 their terminator. Unsupported Alt keys producing the same bytes cannot be
-distinguished from those replies.
+distinguished from those replies. Ctrl+C and Ctrl+D interrupt an incomplete
+frame and retain their usual keyboard behavior.
 
 Framed reply payloads are discarded as they arrive. Malformed incomplete
 sequences are discarded after one second of inactivity, and other pending
