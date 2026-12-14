@@ -222,7 +222,7 @@ snapshots:
 					"version": "1.10.4",
 				},
 				"knip": {
-					"specifier": "^6.52.0",
+					"specifier": "^6.53.0",
 					"version": "6.55.0",
 				},
 				"lefthook": {
