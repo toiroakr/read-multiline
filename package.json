@@ -50,7 +50,7 @@
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@clack/prompts": "^1.9.0",
-    "@inquirer/prompts": "^8.8.2",
+    "@inquirer/prompts": "^9.0.0",
     "@twinkleplop/graphql": "0.2.4",
     "@twinkleplop/sql": "0.1.10",
     "@types/node": "^26.6.11",
