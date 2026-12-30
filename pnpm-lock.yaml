@@ -246,7 +246,7 @@ snapshots:
 					"version": "0.3.25",
 				},
 				"shiki": {
-					"specifier": "^4.7.0",
+					"specifier": "^4.8.2",
 					"version": "4.8.2",
 				},
 				"sql-highlight": {
